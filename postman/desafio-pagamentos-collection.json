@@ -1,0 +1,145 @@
+{
+  "info": {
+    "name": "Desafio API Pagamentos",
+    "description": "Coleção completa de testes para a API de recebimento e processamento de pagamentos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Criar Pagamento",
+      "item": [
+        {
+          "name": "1.1 [Sucesso] Criar Pagamento PIX",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigoDebito\": 1001,\n  \"cpfCnpj\": \"12345678909\",\n  \"metodoPagamento\": \"PIX\",\n  \"valor\": 150.75\n}"
+            },
+            "url": { "raw": "http://localhost:8080/api/pagamentos", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "pagamentos"] }
+          }
+        },
+        {
+          "name": "1.2 [Sucesso] Criar Pagamento Cartão de Crédito",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigoDebito\": 1002,\n  \"cpfCnpj\": \"98765432100\",\n  \"metodoPagamento\": \"CARTAO_CREDITO\",\n  \"numeroCartao\": \"1234567812345678\",\n  \"valor\": 300.00\n}"
+            },
+            "url": { "raw": "http://localhost:8080/api/pagamentos", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "pagamentos"] }
+          }
+        },
+        {
+          "name": "1.3 [Erro 422] Criar Cartão sem Número",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigoDebito\": 1003,\n  \"cpfCnpj\": \"12345678909\",\n  \"metodoPagamento\": \"CARTAO_DEBITO\",\n  \"valor\": 50.00\n}"
+            },
+            "url": { "raw": "http://localhost:8080/api/pagamentos", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "pagamentos"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Atualizar Status",
+      "item": [
+        {
+          "name": "2.1 [Sucesso] Processar com Sucesso",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 1,\n  \"status\": \"PROCESSADO_COM_SUCESSO\"\n}"
+            },
+            "url": { "raw": "http://localhost:8080/api/pagamentos/status", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "pagamentos", "status"] }
+          }
+        },
+        {
+          "name": "2.2 [Sucesso] Processar com Falha",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 2,\n  \"status\": \"PROCESSADO_COM_FALHA\"\n}"
+            },
+            "url": { "raw": "http://localhost:8080/api/pagamentos/status", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "pagamentos", "status"] }
+          }
+        },
+        {
+          "name": "2.3 [Erro 422] Tentar alterar status de Sucesso",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 1,\n  \"status\": \"PROCESSADO_COM_FALHA\"\n}"
+            },
+            "url": { "raw": "http://localhost:8080/api/pagamentos/status", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "pagamentos", "status"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Listar Pagamentos",
+      "item": [
+        {
+          "name": "3.1 [Sucesso] Listar Todos (Paginado)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "http://localhost:8080/api/pagamentos?page=0&size=10", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "pagamentos"], "query": [ { "key": "page", "value": "0" }, { "key": "size", "value": "10" } ] }
+          }
+        },
+        {
+          "name": "3.2 [Sucesso] Filtrar por Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "http://localhost:8080/api/pagamentos?status=PENDENTE_DE_PROCESSAMENTO", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "pagamentos"], "query": [ { "key": "status", "value": "PENDENTE_DE_PROCESSAMENTO" } ] }
+          }
+        },
+        {
+          "name": "3.3 [Sucesso] Filtrar por CPF",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "http://localhost:8080/api/pagamentos?cpfCnpj=12345678909", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "pagamentos"], "query": [ { "key": "cpfCnpj", "value": "12345678909" } ] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Excluir Pagamento",
+      "item": [
+        {
+          "name": "4.1 [Sucesso] Exclusão Lógica",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": { "raw": "http://localhost:8080/api/pagamentos/1", "protocol": "http", "host": ["localhost"], "port": "8080", "path": ["api", "pagamentos", "1"] }
+          }
+        }
+      ]
+    }
+  ]
+}
